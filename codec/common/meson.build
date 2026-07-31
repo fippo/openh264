@@ -28,6 +28,7 @@ if cpu_family in ['x86', 'x86_64']
     'x86/mb_copy.asm',
     'x86/mc_chroma.asm',
     'x86/mc_luma.asm',
+    'x86/psnr.asm',
     'x86/satd_sad.asm',
     'x86/vaa.asm',
   ]

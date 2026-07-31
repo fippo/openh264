@@ -68,6 +68,28 @@ extern void WelsLog (SLogContext* pCtx, int32_t iLevel, const char* kpFmt, ...);
 /*
  *  PSNR calculation routines
  */
+#if defined(__cplusplus)
+extern "C" {
+#endif//__cplusplus
+
+#if defined(X86_ASM)
+#if defined(HAVE_AVX2)
+/*!
+ * \brief   sum of the squared differences of two planes
+ *
+ * \note    kiWidth has to be a multiple of 32, the caller sums the remaining
+ *          columns along the right edge itself
+ */
+int64_t WelsCalcSqe_avx2 (const uint8_t* kpTar, const int32_t kiTarStride,
+                          const uint8_t* kpRef, const int32_t kiRefStride,
+                          const int32_t kiWidth, const int32_t kiHeight);
+#endif//HAVE_AVX2
+#endif//X86_ASM
+
+#if defined(__cplusplus)
+}
+#endif//__cplusplus
+
 /*!
  *************************************************************************************
  * \brief   PSNR calculation utilization in Wels
@@ -78,6 +100,7 @@ extern void WelsLog (SLogContext* pCtx, int32_t iLevel, const char* kpFmt, ...);
  * \param   kiRefStride stride of reference picture pData pBuffer
  * \param   kiWidth     picture iWidth in pixel
  * \param   kiHeight    picture iHeight in pixel
+ * \param   kuiCpuFlag  cpu features detected at initialization time
  *
  * \return  actual PSNR result;
  *
@@ -89,7 +112,8 @@ float WelsCalcPsnr (const void* kpTarPic,
                     const void* kpRefPic,
                     const int32_t kiRefStride,
                     const int32_t kiWidth,
-                    const int32_t kiHeight);
+                    const int32_t kiHeight,
+                    const uint32_t kuiCpuFlag);
 
 
 #endif//WELS_UTILS_H__

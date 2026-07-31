@@ -1,4 +1,5 @@
 test_sources = [
+  'CalcPsnr.cpp',
   'CWelsListTest.cpp',
   'ExpandPicture.cpp',
   'WelsThreadPoolTest.cpp',

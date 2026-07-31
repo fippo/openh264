@@ -40,12 +40,14 @@
 #include "utils.h"
 #include "crt_util_safe_x.h" // Safe CRT routines like utils for cross platforms
 #include "codec_app_def.h"
+#include "cpu_core.h"
 float WelsCalcPsnr (const void* kpTarPic,
                     const int32_t kiTarStride,
                     const void* kpRefPic,
                     const int32_t kiRefStride,
                     const int32_t kiWidth,
-                    const int32_t kiHeight);
+                    const int32_t kiHeight,
+                    const uint32_t kuiCpuFlag);
 
 
 void WelsLog (SLogContext* logCtx, int32_t iLevel, const char* kpFmt, ...) {
@@ -92,6 +94,7 @@ void WelsLog (SLogContext* logCtx, int32_t iLevel, const char* kpFmt, ...) {
  * \param   iRefStride  stride of reference picture pData pBuffer
  * \param   iWidth      picture iWidth in pixel
  * \param   iHeight     picture iHeight in pixel
+ * \param   kuiCpuFlag  cpu features detected at initialization time
  *
  * \return  actual PSNR result;
  *
@@ -103,17 +106,28 @@ float WelsCalcPsnr (const void* kpTarPic,
                     const void* kpRefPic,
                     const int32_t kiRefStride,
                     const int32_t kiWidth,
-                    const int32_t kiHeight) {
+                    const int32_t kiHeight,
+                    const uint32_t kuiCpuFlag) {
   int64_t iSqe = 0;
   int32_t x, y;
+  int32_t iVecWidth = 0; // columns already summed by a vectorized routine
   uint8_t* pTar = (uint8_t*)kpTarPic;
   uint8_t* pRef = (uint8_t*)kpRefPic;
 
   if (NULL == pTar || NULL == pRef)
     return (-1.0f);
 
+#if defined(X86_ASM)
+#if defined(HAVE_AVX2)
+  if (kuiCpuFlag & WELS_CPU_AVX2) {
+    iVecWidth = kiWidth & ~31;
+    iSqe = WelsCalcSqe_avx2 (pTar, kiTarStride, pRef, kiRefStride, iVecWidth, kiHeight);
+  }
+#endif//HAVE_AVX2
+#endif//X86_ASM
+
   for (y = 0; y < kiHeight; ++ y) { // OPTable !!
-    for (x = 0; x < kiWidth; ++ x) {
+    for (x = iVecWidth; x < kiWidth; ++ x) {
       const int32_t kiT = pTar[y * kiTarStride + x] - pRef[y * kiRefStride + x];
       iSqe += kiT * kiT;
     }

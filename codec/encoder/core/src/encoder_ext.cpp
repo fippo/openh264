@@ -2345,6 +2345,7 @@ int32_t WelsInitEncoderExt (sWelsEncCtx** ppCtx, SWelsSvcCodingParam* pCodingPar
     WelsUninitEncoderExt (&pCtx);
     return 1;
   }
+  pCtx->uiCpuFlag = uiCpuFeatureFlags;
   InitFunctionPointers (pCtx, pCtx->pSvcParam, uiCpuFeatureFlags);
 
   pCtx->iActiveThreadsNum = pCodingParam->iMultipleThreadIdc;
@@ -3932,7 +3933,8 @@ int32_t WelsEncoderEncodeExt (sWelsEncCtx* pCtx, SFrameBSInfo* pFbi, const SSour
                             pEncPic->pData[0],
                             pEncPic->iLineSize[0],
                             iCurWidth,
-                            iCurHeight);
+                            iCurHeight,
+                            pCtx->uiCpuFlag);
     }
     if (fsnr && (pSvcParam->bPsnrU || pSrcPic->bPsnrU)) {
       fSnrU = WelsCalcPsnr (fsnr->pData[1],
@@ -3940,7 +3942,8 @@ int32_t WelsEncoderEncodeExt (sWelsEncCtx* pCtx, SFrameBSInfo* pFbi, const SSour
                             pEncPic->pData[1],
                             pEncPic->iLineSize[1],
                             (iCurWidth >> 1),
-                            (iCurHeight >> 1));
+                            (iCurHeight >> 1),
+                            pCtx->uiCpuFlag);
     }
     if (fsnr && (pSvcParam->bPsnrV || pSrcPic->bPsnrV)) {
       fSnrV = WelsCalcPsnr (fsnr->pData[2],
@@ -3948,7 +3951,8 @@ int32_t WelsEncoderEncodeExt (sWelsEncCtx* pCtx, SFrameBSInfo* pFbi, const SSour
                             pEncPic->pData[2],
                             pEncPic->iLineSize[2],
                             (iCurWidth >> 1),
-                            (iCurHeight >> 1));
+                            (iCurHeight >> 1),
+                            pCtx->uiCpuFlag);
     }
 
 #if defined(LAYER_INFO_OUTPUT)

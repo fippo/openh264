@@ -135,6 +135,7 @@ typedef struct TagWelsEncCtx {
   SMB**             ppMbListD;     // [MAX_DEPENDENCY_LAYER];
   SStrideTables*    pStrideTab;     // stride tables for internal coding used
   SWelsFuncPtrList* pFuncList;
+  uint32_t          uiCpuFlag;      // cpu features detected at initialization time
 
   SSliceThreading*  pSliceThreading;
   IWelsTaskManage*  pTaskManage; //was planning to put it under CWelsH264SVCEncoder but it may be updated (lock/no lock) when param is changed
